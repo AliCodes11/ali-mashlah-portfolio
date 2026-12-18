@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Interactive Newton's cradle physics simulation.">
+  <link rel="icon" href="/brand.svg">
+  <title>Newton’s Cradle</title>
+  <script type="module" src="./main.js"></script>
+</head>
+<body>
+  <main>
+    <header class="lab-header">
+      <h1 data-i18n>Newton’s Cradle</h1>
+      <button id="language-button" type="button" lang="ar">العربية</button>
+    </header>
+    <div id="lab-layout" class="lab-layout">
+      <section id="scene-panel" class="scene-panel" aria-label="Newton's cradle experiment scene">
+        <div class="scene-viewport">
+          <canvas id="scene-canvas" aria-label="Newton's cradle experiment scene" data-i18n-aria></canvas>
+          <div class="scene-poster"></div>
+        </div>
+        <div id="scene-actions" class="scene-actions is-hidden">
+          <div class="release-actions">
+            <button type="button" id="release-left" data-i18n>Release left</button>
+            <button type="button" id="release-right" data-i18n>Release right</button>
+            <button type="button" id="pause-button" aria-pressed="false" data-i18n>Pause</button>
+          </div>
+          <button type="button" id="panel-toggle-button" class="is-hidden" aria-controls="experiment-panel" aria-expanded="false" data-i18n>Show parameters</button>
+        </div>
+        <p id="webgl-error" class="webgl-error is-hidden" role="status" data-i18n>3D is unavailable on this device. The preview shows the simulation at rest.</p>
+      </section>
+
+      <section id="config-screen" class="lab-settings" aria-labelledby="lab-title">
+        <form id="config-form">
+          <h2 id="lab-title" data-i18n>Set up the experiment</h2>
+          <label class="field">
+            <span data-i18n>Number of balls</span>
+            <span class="range-row">
+              <input id="ball-count" name="ballCount" type="range" min="3" max="9" step="1" value="5">
+              <output id="ball-count-output" for="ball-count">5</output>
+            </span>
+          </label>
+          <div class="fields">
+            <label class="field"><span data-i18n>Thread (m)</span><input id="initial-string-length" name="stringLength" type="number" min=".55" max="5.5" step=".01" value="2.12" required></label>
+            <label class="field"><span data-i18n>Radius (m)</span><input id="initial-radius" name="radius" type="number" min=".12" max="1.4" step=".01" value=".42" required></label>
+            <label class="field"><span data-i18n>Mass (kg)</span><input id="initial-mass" name="mass" type="number" min=".05" max="150" step=".01" value="1.15" required></label>
+            <label class="field"><span data-i18n>Gravity (m/s²)</span><input id="initial-gravity" name="gravityAcceleration" type="number" min="-100" max="50" step=".01" value="9.82" required></label>
+          </div>
+          <label class="field"><span data-i18n>Material</span><select id="ball-material" name="materialType"><option value="Wood" data-i18n>Wood</option><option value="Plastic" data-i18n>Plastic</option><option value="Metal" data-i18n selected>Metal</option></select></label>
+          <button class="primary-button" type="submit" data-i18n>Start experiment</button>
+        </form>
+      </section>
+
+      <aside id="experiment-panel" class="lab-settings is-hidden" aria-labelledby="parameters-title">
+        <div class="settings-head"><h2 id="parameters-title" data-i18n>Parameters</h2><button id="reset-button" type="button" data-i18n>Reset</button></div>
+        <div class="parameter-controls">
+          <label class="field"><span data-i18n>Target</span><select id="edit-target"></select></label>
+          <div class="fields">
+            <label class="field"><span data-i18n>Thread (m)</span><input id="edit-string-length" type="number" min=".55" max="5.5" step=".01"></label>
+            <label class="field"><span data-i18n>Radius (m)</span><input id="edit-radius" type="number" min=".12" max="1.4" step=".01"></label>
+            <label class="field"><span data-i18n>Mass (kg)</span><input id="edit-mass" type="number" min=".05" max="150" step=".01"></label>
+            <label class="field"><span data-i18n>Gravity (m/s²)</span><input id="edit-gravity" type="number" min="-100" max="50" step=".01"></label>
+          </div>
+          <label class="field"><span data-i18n>Material</span><select id="edit-material"><option value="Wood" data-i18n>Wood</option><option value="Plastic" data-i18n>Plastic</option><option value="Metal" data-i18n selected>Metal</option></select></label>
+        </div>
+        <details>
+          <summary data-i18n>Individual settings</summary>
+          <div id="ball-credential-list" class="ball-credential-list" aria-label="Individual settings" data-i18n-aria></div>
+        </details>
+        <dl class="metric-grid">
+          <div><dt data-i18n>Balls</dt><dd id="panel-ball-count">5</dd></div>
+          <div><dt data-i18n>Thread</dt><dd id="panel-string-length">2.12 m</dd></div>
+          <div><dt data-i18n>Radius</dt><dd id="panel-radius">0.42 m</dd></div>
+          <div><dt data-i18n>Mass</dt><dd id="panel-mass">1.15 kg</dd></div>
+          <div><dt data-i18n>Material</dt><dd id="panel-material">Metal</dd></div>
+          <div><dt data-i18n>Gravity</dt><dd id="panel-gravity">9.82 m/s²</dd></div>
+          <div><dt data-i18n>Status</dt><dd id="panel-status" role="status">Ready</dd></div>
+        </dl>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>
