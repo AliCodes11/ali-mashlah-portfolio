@@ -25,6 +25,6 @@ export default async function ProjectPage({params}: {params:Promise<{slug:string
   const project = projects.find(item => item.slug === slug);
   if (!project) notFound();
   const nextProject = projects[(projects.indexOf(project)+1)%projects.length];
-  if (isFeaturedCase(slug)) return <FeaturedCaseStudy slug={slug} project={project} next={nextProject} />;
+  if (isFeaturedCase(slug)) return <FeaturedCaseStudy slug={slug} next={nextProject} />;
   return <ArchiveCaseStudy project={project} next={nextProject} />;
 }

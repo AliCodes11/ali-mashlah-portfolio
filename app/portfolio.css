@@ -42,7 +42,7 @@ body{background:var(--background);color:var(--foreground)}
 .studio-available i{width:7px;height:7px;border-radius:50%;background:#90a6ff;box-shadow:0 0 0 4px #6887ff21,0 0 20px #6887ffa0}
 .studio-intro h1{font-size:clamp(72px,8.5vw,150px);letter-spacing:-.091em;line-height:.83;margin-block:30px 25px}
 .pf .studio-role{font-family:var(--display);color:#d8e0ff;font-size:clamp(23px,2.7vw,35px);letter-spacing:-.046em;line-height:1.16}
-.pf .studio-brief{color:var(--type-secondary);font-size:clamp(13px,1.22vw,17px);margin-top:9px}
+.pf .studio-brief{max-width:45ch;color:var(--type-secondary);font-size:clamp(13px,1.22vw,17px);margin-top:9px}
 .studio-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:27px}
 .studio-art{grid-column:2;grid-row:1/5;position:relative;min-width:0}
 .studio-stage{position:sticky;top:calc(67px + max(0px,(100svh - 67px - 770px)/2));height:clamp(588px,calc(100svh - 79px),770px);margin-block:0;isolation:isolate;touch-action:pan-y}
@@ -105,7 +105,7 @@ body{background:var(--background);color:var(--foreground)}
 .pf-contact h2{font-size:clamp(47px,7vw,104px);max-width:11ch}
 .pf-email{display:inline-flex;align-items:center;gap:9px;font-size:clamp(16px,2.4vw,27px);overflow-wrap:anywhere;margin-top:19px;color:#e2e6f4}
 .pf-contact-actions{display:grid;gap:10px;max-width:340px;width:100%;justify-self:end}
-.pf-contact-tools{display:flex;justify-content:space-between;gap:10px}
+.pf-contact-tools{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 .pf-contact-tools>*{display:inline-flex;align-items:center;gap:7px;padding:8px 0;font-size:12px}
 .pf-dialog{max-width:min(440px,calc(100% - 32px));width:100%;margin:auto;padding:21px;background:#161821;color:var(--foreground);border:1px solid #424967;border-radius:8px}
 .pf-dialog::backdrop{background:#000b}
@@ -133,6 +133,11 @@ body{background:var(--background);color:var(--foreground)}
 .arc-features h3{font-size:20px}
 [dir=rtl] .pf :is(h1,h2,h3,.studio-role,.pf-brand){letter-spacing:0;line-height:1.24}
 [dir=rtl] .studio-intro h1{font-size:clamp(62px,7.8vw,128px);line-height:1.05}
+@media(min-width:1025px){
+  .pf-catalog-grid li[data-project="souq-alsham"]{grid-column:span 6}
+  .pf-catalog-grid li[data-project="souq-alsham"]:first-child + li[data-project="lafah"],
+  .pf-catalog-grid li[data-project="souq-alsham"]:first-child + li[data-project="lafah"] + li{grid-column:span 3}
+}
 @media(max-width:1024px){
   .studio-grid{grid-template-columns:minmax(245px,.74fr) minmax(0,1.26fr);column-gap:14px}
   .studio-intro h1{font-size:clamp(63px,9.3vw,98px)}
@@ -203,3 +208,6 @@ body{background:var(--background);color:var(--foreground)}
 .pf-project:hover .pf-diagram svg{transform:translateY(-5px) rotate(-4deg)}
 @media(max-height:500px) and (max-width:760px){.studio-stage{height:34svh}.studio-caption{display:none}.studio-chapter{scroll-margin-top:34svh}}
 
+
+.pf :focus-visible,.feature-case :focus-visible{outline:2px solid #9db4ff;outline-offset:3px}
+.pf #experience h2{font-size:clamp(43px,6vw,94px)}

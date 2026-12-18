@@ -180,13 +180,13 @@ export function WorkStudio() {
   return <section className="studio" aria-label={t('Selected work and introduction', 'التعريف والأعمال المختارة')}>
     <div className="pf-wrap studio-grid" ref={shell}>
       <section className="studio-intro" data-studio-chapter>
-        <p className="studio-available"><i/>{t('Available for freelance & agency work', 'متاح للعمل المستقل والتعاون مع الوكالات')}</p>
+        <p className="studio-available"><i/>{t('Damascus, Syria · Freelancing since 2024', 'دمشق، سوريا · مستقل منذ ٢٠٢٤')}</p>
         <h1>{language === 'ar' ? <>علي<br/>{' '}مشلح<span>.</span></> : <>Ali<br/>{' '}Mashlah<span>.</span></>}</h1>
         <p className="studio-role">{t('Full-stack developer', 'مطوّر برمجيات متكامل')}</p>
-        <p className="studio-brief">{t('I build web and mobile applications from Syria.', 'أطوّر تطبيقات الويب والجوال من سوريا.')}</p>
+        <p className="studio-brief">{t('I build web and mobile applications for businesses, from customer-facing marketplaces to the systems that run behind them.', 'أبني تطبيقات ويب وجوال للشركات، من الأسواق الإلكترونية إلى الأنظمة التي تديرها.')}</p>
         <div className="studio-actions">
-          <a className="pf-button pf-solid" href="#work">{t('View work', 'تصفّح الأعمال')} <ArrowDown size={16}/></a>
-          <a className="pf-button pf-line" href="#contact">{t('Get in touch', 'تواصل معي')} <ArrowUpRight size={17}/></a>
+          <a className="pf-button pf-solid" href="#work">{t('Explore my work', 'تصفّح أعمالي')} <ArrowDown size={16}/></a>
+          <a className="pf-button pf-line" href="#contact">{t('Discuss a project', 'ناقش مشروعك')} <ArrowUpRight size={17}/></a>
         </div>
       </section>
 
@@ -213,7 +213,7 @@ export function WorkStudio() {
 
       {studioProjects.map((project,index) => <section key={project.slug} data-studio-chapter
         className="studio-chapter" id={index === 0 ? 'work' : project.slug}>
-        {index === 0 && <p className="studio-overline">{t('Selected work', 'أعمال مختارة')}</p>}
+        <p className="studio-overline">{t(project.status, project.statusAr)}</p>
         <h2>{t(project.title, project.titleAr)}<span>.</span></h2>
         <p>{t(project.description, project.descriptionAr)}</p>
         {project.views.length > 1 && <div className="studio-switch" aria-label={t('Choose a product screen', 'اختر واجهة للعرض')}>

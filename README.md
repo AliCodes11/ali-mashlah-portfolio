@@ -32,7 +32,7 @@ On a deploy preview, open the direct URLs for Souq Alsham, the project collectio
 ## Content and data
 
 - Souq Alsham presents the original app UI with clean sample captures. Ali built the frontend and Telegram bot and contributed to the backend with the team.
-- Pocket Shop captures use fictional customer and order data. Lafah shows the public storefront and describes the vendor and administration workflows documented in the project.
+- Pocket Shop captures use fictional customer and order data. Ali built both React interfaces, the shared MySQL database, search, filters and recommendations for this university team project and contributed to its Flutter app. Lafah’s screenshots preserve its bilingual storefront. The marketplace was discontinued for financial reasons and its backend is offline.
 - The 12 visual concepts use 36 original interface layouts in `app/concepts/_artwork`. Bayt and Tablely also have interactive previews. Signal Lab is a separate working experiment. The real-estate records and restaurant bookings are fictional.
 - OrderFlow uses fictional data and validated server operations. A first-party HttpOnly cookie contains the browser's sandbox changes. Reset deletes the cookie and restores the sample records.
 - Inquiry opens a prefilled email draft so the visitor can review and send it in their own mail app. The portfolio server does not receive inquiry form content.

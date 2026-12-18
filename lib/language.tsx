@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useLayoutEffect, useState, type ReactNode } from 'react';
 
 export type Language = 'en' | 'ar';
 const key = 'ali-portfolio-language';
@@ -12,16 +12,11 @@ const LanguageContext = createContext<{
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, updateLanguage] = useState<Language>('en');
 
-  useEffect(() => {
-    const parameter = new URLSearchParams(location.search).get('lang');
-    let preference = parameter;
-    if (preference !== 'ar' && preference !== 'en') {
-      try { preference = localStorage.getItem(key); } catch { preference = null; }
-    }
-    if (preference === 'ar' || preference === 'en') updateLanguage(preference);
+  useLayoutEffect(() => {
+    if (document.documentElement.dir === 'rtl') updateLanguage('ar');
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.lang = language;
     document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
   }, [language]);

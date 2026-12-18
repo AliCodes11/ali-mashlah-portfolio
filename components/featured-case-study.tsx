@@ -79,36 +79,50 @@ function InterfaceGallery({ images, label }: { images: readonly CaseImage[]; lab
   );
 }
 
-function SouqCaseNotes() {
-  const { t } = useLanguage();
-  return (
-    <section className="case-notes" aria-labelledby="souq-workflows">
-      <h2 id="souq-workflows">{t('Built for interruptions', 'مصمّم لتحمّل الانقطاع')}</h2>
-      <div>
-        <p>{t(
-          'Returning sellers can reopen a listing draft with its selected images. Previously loaded listings stay visible while the app refreshes.',
-          'يمكن للبائع العودة إلى مسودة الإعلان بصورها المحدّدة. وتبقى الإعلانات المحمّلة ظاهرة أثناء تحديث البيانات.',
-        )}</p>
-      </div>
-    </section>
-  );
-}
+const workflows = {
+  'souq-alsham': {
+    title: ['Selling and browsing through interruptions', 'متابعة البيع والتصفّح عند الانقطاع'],
+    details: [
+      ['My role', 'دوري', 'I built the complete frontend, including the Arabic listing and browsing screens shown below. I also built the Telegram bot and worked with the team on the backend.', 'بنيت الواجهة الأمامية بالكامل بما فيها شاشات نشر الإعلانات وتصفّحها بالعربية الموضّحة أدناه. وطوّرت بوت تيليغرام وعملت مع الفريق على النظام الخلفي.'],
+      ['The seller’s problem', 'مشكلة البائع', 'A seller may have picked several photos before having to put the phone down. Finding the same images again means repeating work.', 'قد يضطر البائع إلى ترك الهاتف بعد اختيار عدة صور للإعلان. والبحث عنها من جديد يعني تكرار العمل.'],
+      ['Returning to a draft', 'العودة إلى المسودة', 'Reopening a draft brings back the previously selected images. The seller can check those photos and continue preparing the listing.', 'عند فتح المسودة تظهر الصور التي اختارها البائع سابقاً، فيراجعها ويتابع إعداد الإعلان من حيث توقّف.'],
+      ['Browsing during a refresh', 'التصفّح أثناء التحديث', 'A refresh can interrupt someone comparing ads. Souq keeps the listings already loaded on screen, so the buyer can keep reading while waiting for updates.', 'قد يقاطع التحديث مشترياً يقارن بين إعلانين. تبقى الإعلانات المحمّلة ظاهرة على الشاشة، فيتابع القراءة ريثما تصل البيانات الجديدة.'],
+    ],
+  },
+  'lafah': {
+    title: ['One market, multiple stores', 'سوق واحد لمتاجر متعددة'],
+    details: [
+      ['Buyers', 'المشترون', 'Shoppers could explore stores and browse their products in Arabic or English.', 'كان بإمكان المتسوّقين استكشاف المتاجر وتصفّح منتجاتها بالعربية أو الإنجليزية.'],
+      ['Vendors', 'البائعون', 'A dedicated dashboard let vendors manage their products and orders.', 'أتاحت لوحة تحكّم مخصّصة للبائعين إدارة منتجاتهم وطلباتهم.'],
+    ],
+  },
+  'pocket-shop': {
+    title: ['How shoppers find products', 'كيف يجد المتسوّقون المنتجات'],
+    details: [
+      ['Three interfaces, one database', 'ثلاث واجهات وقاعدة بيانات واحدة', 'I built the MySQL database used by the customer website, the administration dashboard and our team’s Flutter app.', 'بنيت قاعدة بيانات MySQL التي يستخدمها موقع العملاء ولوحة الإدارة وتطبيق Flutter الذي عملنا عليه كفريق.'],
+      ['Search and filtering', 'البحث والتصفية', 'I implemented search and filters in the storefront. Previous shopper activity helps prioritize relevant results.', 'نفّذت البحث والتصفية في المتجر. يساعد نشاط المتسوّق السابق على ترتيب النتائج الأكثر صلة باهتماماته أولاً.'],
+      ['Weighted recommendations', 'توصيات بأوزان مختلفة', 'I gave different interactions different weights to identify preferences for product categories, colors and related shades.', 'أعطيت التفاعلات أوزاناً مختلفة لتحديد تفضيلات المتسوّق لفئات المنتجات والألوان ودرجاتها المتقاربة.'],
+      ['Illustrative example', 'مثال توضيحي', 'A shopper who often explores dark shirts might see recommendations for shirts in similar dark shades.', 'قد تظهر لمن يتصفّح القمصان الداكنة باستمرار توصيات بقمصان بدرجات داكنة متقاربة.'],
+    ],
+  },
+} as const;
 
-function LafahCaseNotes() {
+function CaseNotes({ slug }: { slug: FeaturedCaseSlug }) {
   const { t } = useLanguage();
+  const { title, details } = workflows[slug];
   return (
-    <section className="case-notes" aria-labelledby="lafah-workflows">
-      <h2 id="lafah-workflows">{t('Marketplace workflows', 'أدوار مستخدمي السوق')}</h2>
+    <section className="case-notes" aria-labelledby="case-workflows">
+      <h2 id="case-workflows">{t(title[0], title[1])}</h2>
       <dl>
-        <div><dt>{t('Buyers', 'المتسوّقون')}</dt><dd>{t('Browse stores and offers, choose product options and follow orders.', 'يتصفّحون المتاجر والعروض، ويختارون مواصفات المنتجات ويتابعون الطلبات.')}</dd></div>
-        <div><dt>{t('Vendors', 'البائعون')}</dt><dd>{t('Maintain a storefront, manage products and prepare orders.', 'يديرون واجهات متاجرهم ومنتجاتهم ويجهّزون الطلبات.')}</dd></div>
-        <div><dt>{t('Administrators', 'المشرفون')}</dt><dd>{t('Review store applications and oversee listings and offers.', 'يراجعون طلبات اعتماد المتاجر ويشرفون على المنتجات والعروض.')}</dd></div>
+        {details.map(([en, ar, body, bodyAr]) => (
+          <div key={en}><dt>{t(en, ar)}</dt><dd>{t(body, bodyAr)}</dd></div>
+        ))}
       </dl>
     </section>
   );
 }
 
-export function FeaturedCaseStudy({ slug, project, next }: { slug: FeaturedCaseSlug; project: Project; next: Project }) {
+export function FeaturedCaseStudy({ slug, next }: { slug: FeaturedCaseSlug; next: Project }) {
   const { language, t } = useLanguage();
   const content = featuredCaseCopy[slug];
   const nextTitle = isFeaturedCase(next.slug) ? t(featuredCaseCopy[next.slug].title[0], featuredCaseCopy[next.slug].title[1])
@@ -136,22 +150,17 @@ export function FeaturedCaseStudy({ slug, project, next }: { slug: FeaturedCaseS
                 <a key={href} href={href} target="_blank" rel="noopener noreferrer">{t(label[0], label[1])} <ArrowUpRight size={15} /></a>
               ))}
               {slug === 'pocket-shop' && <a href="#interfaces">{t('View screens', 'تصفّح الواجهات')} <ArrowDown size={16} /></a>}
-              {slug === 'lafah' && project.live && <a href={project.live} target="_blank" rel="noopener noreferrer">{t('Open Lafah', 'افتح لفّة')} <ArrowUpRight size={15} /></a>}
+              {slug === 'lafah' && <a href="#interfaces">{t('Explore screenshots', 'تصفّح لقطات الشاشة')} <ArrowDown size={16} /></a>}
             </div>
           </div>
         </header>
 
         <CaseCover slug={slug} />
 
-        {slug === 'souq-alsham' && <>
-          <InterfaceGallery images={souqScreens} label={t('App screens', 'واجهات التطبيق')} />
-          <SouqCaseNotes />
-        </>}
+        <CaseNotes slug={slug} />
+        {slug === 'souq-alsham' && <InterfaceGallery images={souqScreens} label={t('App screens', 'واجهات التطبيق')} />}
         {slug === 'pocket-shop' && <PocketShowcase />}
-        {slug === 'lafah' && <>
-          <InterfaceGallery images={lafahScreens} label={t('Storefront', 'واجهة السوق')} />
-          <LafahCaseNotes />
-        </>}
+        {slug === 'lafah' && <InterfaceGallery images={lafahScreens} label={t('Storefront', 'واجهة السوق')} />}
       </article>
       <footer className="case-footer case-wrap">
         <a href={`/work/${next.slug}`}><span>{t('Next project', 'المشروع التالي')}</span><strong>{nextTitle}</strong><ArrowUpRight size={21} /></a>

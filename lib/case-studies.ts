@@ -26,22 +26,22 @@ export const featuredCaseCopy = {
   'souq-alsham': {
     title: ['Souq Alsham', 'سوق الشام'],
     intro: [
-      'I built the complete frontend and Telegram bot for Souq Alsham, an Arabic-first classifieds marketplace serving Syria. I also contributed to the backend.',
-      'طوّرت الواجهة الأمامية بالكامل وبوت تيليغرام لسوق الشام، منصّة إعلانات مبوّبة بالعربية تخدم سوريا. وشاركت أيضاً في تطوير النظام الخلفي.',
+      'Released in Syria, Souq Alsham is an Arabic-first marketplace for browsing and posting classified ads. Sellers can return to unfinished ads with photos intact, and buyers can keep reading while listings refresh.',
+      'سوق الشام منصّة إعلانات مبوّبة منشورة في سوريا، صُمّمت بالعربية أولاً لتصفّح الإعلانات ونشرها. يستعيد البائع مسودّة إعلانه بصورها ويتابع المشتري القراءة أثناء تحديث الإعلانات.',
     ],
   },
   'pocket-shop': {
     title: ['Pocket Shop', 'بوكيت شوب'],
     intro: [
-      'A connected e-commerce platform with a web storefront, mobile application and administration dashboard. I contributed to the backend as part of the development team.',
-      'منصة تجارة إلكترونية تضم متجراً إلكترونياً وتطبيقاً للهاتف ولوحة تحكم إدارية. شاركت في تطوير النظام الخلفي ضمن فريق التطوير.',
+      'Pocket Shop was a university team project. I built the entire React storefront and admin dashboard, the shared MySQL database and product discovery features. I contributed to the Flutter app.',
+      'كان Pocket Shop مشروعاً جامعياً جماعياً. بنيت المتجر ولوحة الإدارة بالكامل باستخدام React وقاعدة بيانات MySQL المشتركة وميزات اكتشاف المنتجات. وساهمت في تطوير تطبيق Flutter.',
     ],
   },
   lafah: {
     title: ['Lafah', 'لفّة'],
     intro: [
-      'An Arabic and English marketplace where buyers discover stores, browse products and place orders. Vendors manage their catalogs from a dedicated workspace.',
-      'سوق بالعربية والإنجليزية لاكتشاف المتاجر وتصفّح المنتجات وتقديم الطلبات. وللبائعين مساحة عمل مخصّصة لإدارة منتجاتهم.',
+      'Archived · I helped develop Lafah, a bilingual React and Laravel marketplace. Multiple stores listed their products while it operated. The platform was discontinued for financial reasons and its backend is offline.',
+      'مؤرشف · شاركت في تطوير لفّة، سوق بالعربية والإنجليزية مبني باستخدام React وLaravel. عرضت عدة متاجر منتجاتها عليه قبل أن يتوقف لأسباب مالية. لم يعد النظام الخلفي يعمل.',
     ],
   },
 } as const;

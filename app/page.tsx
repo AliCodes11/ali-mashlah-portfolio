@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState, type SubmitEvent } from 'react';
-import { ArrowUpRight, Check, Code2, Copy, Mail, MessageCircle, X } from 'lucide-react';
+import { ArrowUpRight, Check, Code2, Copy, Download, Mail, MessageCircle, X } from 'lucide-react';
 import { useLanguage } from '@/lib/language';
 import { site } from '@/lib/site';
 import { PortfolioHeader } from '@/components/portfolio-header';
@@ -9,10 +9,11 @@ import { ProjectCatalog } from '@/components/project-catalog';
 import { WorkStudio } from '@/components/work-studio';
 
 const services = [
-  ['Web & e-commerce', 'مواقع وتجارة إلكترونية', 'Storefronts, marketplaces, and landing pages.', 'متاجر إلكترونية وأسواق وصفحات هبوط.'],
+  ['Web applications & e-commerce', 'تطبيقات ويب وتجارة إلكترونية', 'Online stores and marketplaces for buyers and sellers.', 'متاجر إلكترونية وأسواق تجمع البائعين والمشترين.'],
   ['Mobile applications', 'تطبيقات الجوال', 'Flutter apps and shared web and mobile backends.', 'تطبيقات Flutter وأنظمة خلفية مشتركة للويب والجوال.'],
-  ['Dashboards & integrations', 'لوحات الإدارة والتكاملات', 'Admin tools, APIs, Telegram bots, and AI features.', 'أدوات الإدارة، واجهات API، بوتات تيليغرام، وميزات الذكاء الاصطناعي.'],
-  ['Development support', 'دعم التطوير', 'Feature development, maintenance, and agency subcontracting.', 'تطوير الميزات، الصيانة، والتعاون مع الوكالات.'],
+  ['Dashboards & integrations', 'لوحات الإدارة والتكاملات', 'Admin dashboards connected to your backend and existing APIs.', 'لوحات تحكّم مرتبطة بأنظمتك الخلفية وواجهاتك البرمجية الحالية.'],
+  ['Software maintenance', 'صيانة البرمجيات', 'I troubleshoot and customize existing applications for local shops.', 'أشخّص أعطال التطبيقات القائمة وأصلحها وأخصّصها لاحتياجات المتاجر المحلية.'],
+  ['Development support', 'دعم التطوير', 'I work with agency teams to add features to existing software.', 'أتعاون مع فرق الوكالات لإضافة ميزات إلى البرمجيات القائمة.'],
 ];
 
 function Contact() {
@@ -50,6 +51,7 @@ function Contact() {
           }}>{copy === 'done' ? <Check size={16}/> : <Copy size={16}/> }<span aria-live="polite">
             {copy === 'done' ? t('Copied', 'تم النسخ') : copy === 'manual' ? t('Select the email to copy', 'حدّد البريد لنسخه') : t('Copy email', 'نسخ البريد')}
           </span></button>
+          <a href={`tel:${site.phone}`} dir="ltr">{site.phone}</a>
           <a href={site.github}><Code2 size={16}/> GitHub <ArrowUpRight size={13}/></a>
         </div>
       </div>
@@ -88,7 +90,24 @@ export default function Home() {
       <section className="pf-wrap pf-about" id="about">
         <img src="/images/ali-profile.webp" alt={t('Portrait of Ali Mashlah','صورة علي مشلح')} width="680" height="780" decoding="async" loading="lazy"/>
         <div><h2>{t('About', 'نبذة عنّي')}<span>.</span></h2>
-          <p>{t('I’m Ali, a full-stack developer based in Syria with about three years of development experience. I study artificial intelligence and data science at university. I work independently and with agency teams, from implementing a feature against an existing API to building the frontend and backend for a new application.', 'أنا علي، مطوّر برمجيات متكامل من سوريا، ولديّ نحو ثلاث سنوات من الخبرة في التطوير. أدرس الذكاء الاصطناعي وعلوم البيانات في الجامعة. أعمل بشكل مستقل أو مع فرق الوكالات، من تطوير ميزة مرتبطة بواجهة برمجية قائمة إلى بناء الواجهتين الأمامية والخلفية لتطبيق جديد.')}</p>
+          <p>{t('I’m Ali Mashlah, a full-stack developer based in Damascus, Syria. I build and maintain web and mobile applications using React, Flutter, Laravel and MySQL.', 'أنا علي مشلح، مطوّر برمجيات متكامل من دمشق، سوريا. أبني تطبيقات الويب والجوال وأصونها باستخدام React وFlutter وLaravel وMySQL.')}</p>
+          <p>{t('I study Information Technology Engineering at Damascus University, specializing in Artificial Intelligence Engineering.', 'أدرس هندسة تقانة المعلومات في جامعة دمشق، باختصاص هندسة الذكاء الصنعي.')}</p>
+          <a className="pf-button pf-line" href="/Ali-Mashlah-CV.pdf" download style={{ marginTop: 20 }}>
+            <Download size={16} aria-hidden="true"/>{t('Download CV (PDF)', 'تحميل السيرة الذاتية (PDF)')}
+          </a>
+        </div>
+      </section>
+      <section className="pf-services" id="experience">
+        <div className="pf-wrap pf-services-inner"><h2>{t('Experience', 'الخبرة')}<span>.</span></h2>
+          <ul>
+            <li><h3>{t('Freelance Full-Stack Developer', 'مطوّر برمجيات متكامل مستقل')}</h3>
+              <p>{t('January 2024 – Present', 'كانون الثاني ٢٠٢٤ – حتى الآن')}</p>
+              <p>{t('I’ve completed paid remote assignments, built web and mobile apps independently, and repaired and customized software for local shops. With agency teams, I’ve integrated new features with existing APIs.', 'أنجزت أعمالاً مدفوعة عن بُعد، وبنيت تطبيقات ويب وجوال بشكل مستقل، وأصلحت برامج لمتاجر محلية وخصّصتها لاحتياجاتها. وعملت مع فرق وكالات لربط ميزات جديدة بواجهات برمجية قائمة.')}</p>
+            </li>
+            <li><h3>{t('Programming Tutor', 'مدرّس خصوصي للبرمجة')}</h3>
+              <p>{t('I teach ', 'أدرّس ')}<bdi dir="ltr">C#, Python, CSS, ASP.NET {t('and', 'و')} Django</bdi>{t(' to computer science and IT engineering students, including learners in technical institutes and virtual university programs.', ' لطلاب علوم الحاسوب وهندسة المعلوماتية والمعاهد التقنية وبرامج الجامعة الافتراضية.')}</p>
+            </li>
+          </ul>
         </div>
       </section>
       <Contact/>

@@ -207,8 +207,8 @@ export function createStudio(host: HTMLElement, onReady: () => void, onFailure: 
     const dt = previousTime ? Math.min((time - previousTime) / 1000, .05) : 1 / 60;
     const follow = 1 - Math.exp(-14 * dt);
     const respond = 1 - Math.exp(-21 * dt);
-    const mobileTarget = input.selection[1] === 1 ? 1 : 0;
-    const adminTarget = input.selection[1] === 2 ? 1 : 0;
+    const mobileTarget = input.selection[2] === 1 ? 1 : 0;
+    const adminTarget = input.selection[2] === 2 ? 1 : 0;
     progress = lerp(progress, input.progress, follow);
     px = lerp(px, input.pointerX, respond);
     py = lerp(py, input.pointerY, respond);
@@ -222,7 +222,7 @@ export function createStudio(host: HTMLElement, onReady: () => void, onFailure: 
 
     const reveal = clamp(progress, 0, 1);
     const commerce = clamp(progress - 1, 0, 1);
-    const marketplace = clamp(progress - 2, 0, 1);
+    const marketplace = Math.min(commerce, clamp(3 - progress, 0, 1));
     const narrow = Math.min(1, camera.aspect / 1.04);
     const [mainPhone, sidePhone, thirdPhone, display, admin, listing, search] = devices;
     const floatSize = (1 - reveal) * narrow;
@@ -231,7 +231,6 @@ export function createStudio(host: HTMLElement, onReady: () => void, onFailure: 
     show(listing, '/images/studio/listing.webp');
     show(search, '/images/studio/search.webp');
     const mobileSize = lerp(.69, .96, mobileFocus);
-    const marketMix = marketplace * marketplace;
     // The flagship phone moves towards the lens, separates its supporting screens,
     // then takes its place beside the commerce storefront and operations display.
     apply(mainPhone,
@@ -261,16 +260,16 @@ export function createStudio(host: HTMLElement, onReady: () => void, onFailure: 
     );
     apply(admin,
       lerp(lerp(1.18, .14, adminFocus),.92, marketplace) * narrow, lerp(1.02, .28, adminFocus), lerp(-1.34, 1.25, adminFocus),
-      .025, -.23, -.04, commerce * (1 - marketplace) * adminSize * narrow,
+      .025, -.23, -.04, (commerce - marketplace) * adminSize * narrow,
     );
-    show(mainPhone, (commerce < .46 ? studioProjects[0].views[input.selection[0]] : studioProjects[1].views[1]).src);
+    show(mainPhone, (progress < 2 ? studioProjects[0].views[input.selection[0]] : studioProjects[2].views[1]).src);
     if (reveal > .035) {
       show(sidePhone, studioProjects[0].views[input.selection[0] === 1 ? 0 : 1].src);
-      show(thirdPhone, marketplace > .5 ? "/images/lafah/mobile.webp" : studioProjects[0].views[input.selection[0] === 2 ? 3 : 2].src);
+      show(thirdPhone, progress > 1.5 ? "/images/lafah/mobile.webp" : studioProjects[0].views[input.selection[0] === 2 ? 3 : 2].src);
     }
     if (commerce > .025) {
-      show(display, (marketMix > .24 ? studioProjects[2].views[input.selection[2]] : studioProjects[1].views[0]).src);
-      show(admin, studioProjects[1].views[2].src);
+      show(display, (progress < 2.5 ? studioProjects[1].views[input.selection[1]] : studioProjects[2].views[0]).src);
+      if (progress > 2) show(admin, studioProjects[2].views[2].src);
     }
     shadow.scale.setScalar(lerp(.8, 1.16, commerce));
     camera.position.set(px * .16, lerp(.69, .3, reveal) + commerce * .23, lerp(10.85, 10.1, reveal) + commerce * .4);

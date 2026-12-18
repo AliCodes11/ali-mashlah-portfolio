@@ -1,9 +1,13 @@
 import type { Metadata } from 'next';
 import { ProjectsPage } from '@/components/projects-page';
 
+const title = 'Projects · Ali Mashlah';
+const description = 'Explore Souq Alsham, the archived Lafah marketplace, university projects, technical work and interactive experiments by Ali Mashlah.';
+
 export const metadata: Metadata = {
-  title: 'Projects · Ali Mashlah',
-  description: 'Featured products, functional demos, and commercial interface concepts by Ali Mashlah.',
+  title, description,
+  openGraph: { title, description, images: ['/og-home.jpg'] },
+  twitter: { card: 'summary_large_image', title, description, images: ['/og-home.jpg'] },
   alternates: { canonical: '/projects' },
 };
 
