@@ -13,7 +13,12 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, updateLanguage] = useState<Language>('en');
 
   useLayoutEffect(() => {
-    if (document.documentElement.dir === 'rtl') updateLanguage('ar');
+    const parameter = new URLSearchParams(location.search).get('lang');
+    let preference = parameter;
+    if (preference !== 'ar' && preference !== 'en') {
+      try { preference = localStorage.getItem(key); } catch { preference = null; }
+    }
+    if (preference === 'ar' || preference === 'en') updateLanguage(preference);
   }, []);
 
   useLayoutEffect(() => {
