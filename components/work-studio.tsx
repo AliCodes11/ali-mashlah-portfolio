@@ -73,6 +73,7 @@ export function WorkStudio() {
 
     function cacheLayout() {
       mobile = innerWidth <= 760;
+      // The stage uses svh. Keep the chapter positions stable as browser bars collapse.
       lineOffset = mobile ? (innerHeight + (art?.offsetHeight ?? 0) + 60) / 2 : innerHeight * .53;
       const scroll = window.scrollY;
       stops.forEach((section, index) => {
@@ -96,11 +97,11 @@ export function WorkStudio() {
         const interval = centers[index] - centers[index - 1];
         const fraction = (line - centers[index - 1]) / Math.max(1, interval);
         const mix = Math.max(0, Math.min(1, (fraction - .24) / .52));
-        value += mix * mix * (3 - 2 * mix);
+        value += mix;
       }
       if (mobile && value <= 1) {
         const fraction = Math.min(1, Math.max(0, (scroll + 60 - introTop) / introHeight));
-        value = fraction * fraction * (3 - 2 * fraction);
+        value = fraction;
       }
       const chapterIndex = Math.min(3, Math.round(value));
       if (previousChapter !== chapterIndex) {
@@ -135,7 +136,10 @@ export function WorkStudio() {
     const layoutObserver = new ResizeObserver(cacheLayout);
     stops.forEach(section => layoutObserver.observe(section));
     layoutObserver.observe(art);
-    window.addEventListener('resize', cacheLayout, { passive: true });
+    function resizeViewport() {
+      if (!mobile || innerWidth > 760) cacheLayout();
+    }
+    window.addEventListener('resize', resizeViewport, { passive: true });
     cacheLayout();
     measure();
     return () => {
@@ -143,7 +147,7 @@ export function WorkStudio() {
       visibility.disconnect();
       preference.removeEventListener('change', changePreference);
       window.removeEventListener('scroll', schedule);
-      window.removeEventListener('resize', cacheLayout);
+      window.removeEventListener('resize', resizeViewport);
       layoutObserver.disconnect();
       cancelAnimationFrame(frame);
       clear();
@@ -170,6 +174,8 @@ export function WorkStudio() {
   function point(event: PointerEvent<HTMLDivElement>) {
     if (event.pointerType === 'touch') {
       if (!drag.current || drag.current.id !== event.pointerId) return;
+      const dx = Math.abs(event.clientX - drag.current.x);
+      if (dx < 5 || dx < Math.abs(event.clientY - drag.current.y)) return;
       pointer(Math.max(-1, Math.min(1, (event.clientX - drag.current.x) / 130)), Math.max(-1, Math.min(1, (event.clientY - drag.current.y) / 160)));
       return;
     }

@@ -11,7 +11,7 @@ export type StudioInput = {
 };
 
 type Device = { model: THREE.Group; display: THREE.MeshBasicMaterial; image: string };
-const { lerp, clamp } = THREE.MathUtils;
+const { lerp, smoothstep } = THREE.MathUtils;
 
 function screenGeometry(width: number, height: number, radius: number) {
   const x = width / 2;
@@ -35,7 +35,7 @@ function screenGeometry(width: number, height: number, radius: number) {
   return geometry;
 }
 
-function assemblePhone(metal: THREE.Material, glass: THREE.Material, trim: THREE.Material): Device {
+function assemblePhone(metal: THREE.Material, glass: THREE.Material, trim: THREE.Material, compact: boolean): Device {
   const model = new THREE.Group();
   const chassis = new THREE.Mesh(new RoundedBoxGeometry(2.12, 4.65, .25, 4, .115), metal);
   model.add(chassis);
@@ -51,6 +51,7 @@ function assemblePhone(metal: THREE.Material, glass: THREE.Material, trim: THREE
     button.position.set(x, y, -.015);
     model.add(button);
   }
+  if (compact) return { model, display, image: '' };
   for (let i = 0; i < 6; i++) {
     const port = new THREE.Mesh(new THREE.CircleGeometry(.022, 10), glass);
     port.rotation.x = Math.PI / 2;
@@ -105,10 +106,9 @@ function makeShadow(): THREE.Mesh {
 }
 
 export function createStudio(host: HTMLElement, onReady: () => void, onFailure: () => void) {
-  const small = matchMedia('(pointer:coarse)').matches;
+  const small = matchMedia('(pointer:coarse), (max-width:760px)').matches;
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: !small, powerPreference: 'low-power' });
   renderer.setClearColor(0, 0);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.25 : 1.6));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.18;
   renderer.domElement.setAttribute('aria-hidden', 'true');
@@ -116,19 +116,24 @@ export function createStudio(host: HTMLElement, onReady: () => void, onFailure: 
   host.appendChild(renderer.domElement);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(33, 1, .1, 45);
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const room = new RoomEnvironment();
-  const environment = pmrem.fromScene(room, .04);
-  scene.environment = environment.texture;
-  scene.environmentIntensity = .95;
-  room.dispose();
-  pmrem.dispose();
+  // On phones, use direct specular highlights without building a reflection atlas.
+  let environment: THREE.WebGLRenderTarget | undefined;
+  if (!small) {
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const room = new RoomEnvironment();
+    environment = pmrem.fromScene(room, .04);
+    scene.environment = environment.texture;
+    scene.environmentIntensity = .95;
+    room.dispose();
+    pmrem.dispose();
+  }
 
-  const metal = new THREE.MeshPhysicalMaterial({
+  const metal = small ? new THREE.MeshPhongMaterial({ color: '#596681', specular: '#dce6ff', shininess: 55 }) : new THREE.MeshPhysicalMaterial({
     color: '#8b94ad', metalness: .88, roughness: .25, clearcoat: .48, clearcoatRoughness: .29,
   });
-  const glass = new THREE.MeshPhysicalMaterial({ color: '#090a10', metalness: .33, roughness: .24, clearcoat: .8 });
-  const trim = new THREE.MeshStandardMaterial({ color: '#495368', metalness: .72, roughness: .32 });
+  const glass = small ? new THREE.MeshPhongMaterial({ color: '#080912', specular: '#303542', shininess: 95 })
+    : new THREE.MeshPhysicalMaterial({ color: '#090a10', metalness: .33, roughness: .24, clearcoat: .8 });
+  const trim = small ? metal : new THREE.MeshStandardMaterial({ color: '#495368', metalness: .72, roughness: .32 });
   const rim = new THREE.DirectionalLight('#7696ff', 5.2);
   rim.position.set(3.2, 2.7, -2);
   const key = new THREE.DirectionalLight('#eef2ff', 3.8);
@@ -136,11 +141,12 @@ export function createStudio(host: HTMLElement, onReady: () => void, onFailure: 
   const fill = new THREE.HemisphereLight('#a2baff', '#262d47', 1.5);
   const shadow = makeShadow();
   scene.add(rim, key, fill, shadow);
-  // One primary phone, two independent interface layers, and two desktop surfaces.
+  const phone = () => assemblePhone(metal, glass, trim, small);
   const devices = [
-    assemblePhone(metal, glass, trim), assemblePhone(metal, glass, trim), assemblePhone(metal, glass, trim),
+    phone(), phone(), phone(),
     assembleDisplay(metal, glass, trim), assembleDisplay(metal, glass, trim),
     interfaceLayer(1.7, 1.395, .14), interfaceLayer(2.15, .275, .13),
+    assembleDisplay(metal, glass, trim),
   ];
   devices.forEach(device => scene.add(device.model));
 
@@ -189,7 +195,7 @@ export function createStudio(host: HTMLElement, onReady: () => void, onFailure: 
       if (image === studioProjects[0].views[0].src && !activated && !disposed) onFailure();
     });
     texture.colorSpace = THREE.SRGBColorSpace;
-    texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+    texture.anisotropy = Math.min(small ? 2 : 4, renderer.capabilities.getMaxAnisotropy());
     textures.set(image, texture);
   }
 
@@ -205,7 +211,7 @@ export function createStudio(host: HTMLElement, onReady: () => void, onFailure: 
     if (!available || disposed) return;
     // Restart the clock after idle frames so a new input never snaps into place.
     const dt = previousTime ? Math.min((time - previousTime) / 1000, .05) : 1 / 60;
-    const follow = 1 - Math.exp(-14 * dt);
+    const follow = 1 - Math.exp(-19 * dt);
     const respond = 1 - Math.exp(-21 * dt);
     const mobileTarget = input.selection[2] === 1 ? 1 : 0;
     const adminTarget = input.selection[2] === 2 ? 1 : 0;
@@ -217,19 +223,29 @@ export function createStudio(host: HTMLElement, onReady: () => void, onFailure: 
     const moving = Math.max(
       Math.abs(progress - input.progress), Math.abs(px - input.pointerX), Math.abs(py - input.pointerY),
       Math.abs(mobileFocus - mobileTarget), Math.abs(adminFocus - adminTarget),
-    ) > .0005;
+    ) > .001;
+    if (!moving) {
+      progress = input.progress;
+      px = input.pointerX;
+      py = input.pointerY;
+      mobileFocus = mobileTarget;
+      adminFocus = adminTarget;
+    }
     previousTime = moving ? time : 0;
 
-    const reveal = clamp(progress, 0, 1);
-    const commerce = clamp(progress - 1, 0, 1);
-    const marketplace = Math.min(commerce, clamp(3 - progress, 0, 1));
+    const reveal = smoothstep(progress, 0, 1);
+    const commerce = smoothstep(progress, 1, 2);
+    const pocket = smoothstep(progress, 2, 3);
+    const marketplace = commerce - pocket;
     const narrow = Math.min(1, camera.aspect / 1.04);
-    const [mainPhone, sidePhone, thirdPhone, display, admin, listing, search] = devices;
+    const [mainPhone, sidePhone, thirdPhone, display, admin, listing, search, storefront] = devices;
     const floatSize = (1 - reveal) * narrow;
     apply(listing, -1.59 * narrow + px * .14, -.63 + py * .12, 1.04, .08, .28, .115, floatSize);
     apply(search, 1.46 * narrow + px * .09, 1.01 + py * .09, 1.24, .07, -.27, -.12, floatSize);
-    show(listing, '/images/studio/listing.webp');
-    show(search, '/images/studio/search.webp');
+    if (reveal < 1) {
+      show(listing, '/images/studio/listing.webp');
+      show(search, '/images/studio/search.webp');
+    }
     const mobileSize = lerp(.69, .96, mobileFocus);
     // The flagship phone moves towards the lens, separates its supporting screens,
     // then takes its place beside the commerce storefront and operations display.
@@ -246,30 +262,34 @@ export function createStudio(host: HTMLElement, onReady: () => void, onFailure: 
       lerp(.4, -2.14, reveal) * narrow - commerce * .65, .05, -.74, .03, -.24, .085,
       reveal * .69 * (1 - commerce),
     );
+    // Tuck the outgoing screen behind the other devices before changing its image.
+    const retreat = smoothstep(progress, 1, 1.5);
+    const emerge = smoothstep(progress, 1.5, 2) * (1 - pocket);
     apply(thirdPhone,
-      lerp(.62, 2.13, reveal) * narrow - marketplace * .22, .02, -.81 + marketplace * 1.8, .02, .28, -.092,
-      reveal * .66 * (1 - commerce) + marketplace * .59,
+      (lerp(.62, 2.13, reveal) - retreat * 1.4 + emerge * 1.18) * narrow, .02, -.81 + emerge * 1.8, .02, .28, -.092,
+      reveal * .66 * (1 - retreat) + emerge * .59,
     );
     const displayFocus = 1 - .22 * adminFocus - .27 * mobileFocus;
     const adminSize = lerp(.6, .9, adminFocus);
-    apply(display,
-      lerp(-.67 * narrow, -.17, marketplace), lerp(.18,.25,marketplace),
-      lerp(-.7 * (mobileFocus + adminFocus), .33, marketplace), .06,
-      lerp(.23, -.15, marketplace), lerp(.04,-.032,marketplace),
-      lerp(displayFocus * .89, .95, marketplace) * commerce * narrow,
-    );
+    // Move the displays past each other in depth instead of cutting between textures.
+    apply(display, -.17 - 3.1 * pocket, .25 + .42 * pocket, .33 - 3 * pocket,
+      .06, -.15 + .7 * pocket, -.032, .95 * marketplace * narrow);
+    apply(storefront, -.67 * narrow + 3.1 * (1 - pocket), .18 - .48 * (1 - pocket),
+      -.7 * (mobileFocus + adminFocus) - 2 * (1 - pocket), .06,
+      .23 - .72 * (1 - pocket), .04, displayFocus * .89 * pocket * narrow);
     apply(admin,
       lerp(lerp(1.18, .14, adminFocus),.92, marketplace) * narrow, lerp(1.02, .28, adminFocus), lerp(-1.34, 1.25, adminFocus),
       .025, -.23, -.04, (commerce - marketplace) * adminSize * narrow,
     );
     show(mainPhone, (progress < 2 ? studioProjects[0].views[input.selection[0]] : studioProjects[2].views[1]).src);
-    if (reveal > .035) {
-      show(sidePhone, studioProjects[0].views[input.selection[0] === 1 ? 0 : 1].src);
+    if (progress > .01 && progress < 3) {
+      if (progress < 2) show(sidePhone, studioProjects[0].views[input.selection[0] === 1 ? 0 : 1].src);
       show(thirdPhone, progress > 1.5 ? "/images/lafah/mobile.webp" : studioProjects[0].views[input.selection[0] === 2 ? 3 : 2].src);
     }
-    if (commerce > .025) {
-      show(display, (progress < 2.5 ? studioProjects[1].views[input.selection[1]] : studioProjects[2].views[0]).src);
-      if (progress > 2) show(admin, studioProjects[2].views[2].src);
+    if (progress > .9 && progress < 3) show(display, studioProjects[1].views[input.selection[1]].src);
+    if (progress > 1.92) {
+      show(storefront, studioProjects[2].views[0].src);
+      show(admin, studioProjects[2].views[2].src);
     }
     shadow.scale.setScalar(lerp(.8, 1.16, commerce));
     camera.position.set(px * .16, lerp(.69, .3, reveal) + commerce * .23, lerp(10.85, 10.1, reveal) + commerce * .4);
@@ -288,7 +308,10 @@ export function createStudio(host: HTMLElement, onReady: () => void, onFailure: 
     camera.aspect = width / height;
     camera.fov = camera.aspect < 1 ? 33 + (1 - camera.aspect) * 18 : 33;
     camera.updateProjectionMatrix();
-    renderer.setSize(width, height, false);
+    // Supersample small previews, with a firm upper bound on backing pixels.
+    const ratio = Math.min(window.devicePixelRatio || 1, small ? 1.5 : 1.6,
+      Math.sqrt((small ? 240000 : 1500000) / (width * height)));
+    renderer.setDrawingBufferSize(width, height, ratio);
     requestFrame();
   }
 
@@ -297,12 +320,17 @@ export function createStudio(host: HTMLElement, onReady: () => void, onFailure: 
   resize();
   return {
     update(next: StudioInput) {
+      if (!activated) progress = next.progress;
       input = next;
       requestFrame();
     },
     setVisible(value: boolean) {
       available = value;
-      if (!value) previousTime = 0;
+      if (!value) {
+        cancelAnimationFrame(nextFrame);
+        nextFrame = 0;
+        previousTime = 0;
+      }
       if (available) requestFrame();
     },
     dispose() {
@@ -319,7 +347,7 @@ export function createStudio(host: HTMLElement, onReady: () => void, onFailure: 
       materials.forEach(material => material.dispose());
       (shadow.material as THREE.MeshBasicMaterial).map?.dispose();
       textures.forEach(texture => texture.dispose());
-      environment.dispose();
+      environment?.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
       renderer.domElement.remove();
