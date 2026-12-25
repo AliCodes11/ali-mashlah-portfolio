@@ -54,6 +54,16 @@ body{background:var(--background);color:var(--foreground)}
 .studio-canvas{opacity:0}
 .studio-stage[data-live=true] .studio-canvas{opacity:1;transition:opacity .26s ease}
 .studio-canvas>canvas{display:block;width:100%;height:100%}
+.mobile-studio{position:absolute;inset:2% 0 11%;container-type:size;direction:ltr;transition:transform .12s ease-out}
+.device-layer{position:absolute;left:50%;top:50%;opacity:0;overflow:hidden;background:#0b0c11;border:1px solid #76809a;box-shadow:0 6px 14px #0005}
+.device-layer img{display:block;width:100%;height:100%;object-fit:cover;object-position:top;border-radius:inherit}
+.device-layer.handset{height:min(98cqh,66cqw);width:min(45.08cqh,30.36cqw);padding:3px;border-radius:min(5cqh,3.3cqw)}
+.device-layer.handset img{border-radius:calc(min(5cqh,3.3cqw) - 3px)}
+.device-layer.monitor{width:min(90cqw,153cqh);height:min(51.43cqw,87.43cqh);padding:3px;border-radius:9px}
+.device-layer.monitor img{border-radius:6px}
+.device-layer.handset:has(img[src$="/lafah/mobile.webp"]){height:min(64cqh,43cqw)}
+.device-layer.float-card{width:min(29cqw,41cqh);aspect-ratio:497/408;border-radius:10px}
+.device-layer.float-search{width:min(37cqw,52cqh);aspect-ratio:592/75;border-radius:99px}
 .studio-still img{width:100%;height:100%;object-fit:contain;opacity:.98}
 .studio-still-screen img{width:auto;height:76%;max-width:92%;object-fit:contain;border:1px solid #4d597c;border-radius:9px;box-shadow:0 27px 65px #0009}
 .studio-caption{position:absolute;inset-inline:clamp(12px,4vw,36px);bottom:clamp(16px,5vh,52px);color:#e2e5f2;display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #34394d;padding-top:10px;font-size:12px;line-height:1.45;pointer-events:none}

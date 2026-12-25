@@ -47,7 +47,9 @@ export function WorkStudio() {
       if (!active || pending || studio.current || preference.matches || network?.saveData || pausedByUser || !container) return;
       pending = true;
       try {
-        const { createStudio } = await import('./studio-renderer');
+        const { createStudio } = matchMedia('(pointer:coarse), (max-width:760px)').matches
+          ? await import('./mobile-studio')
+          : await import('./studio-renderer');
         if (!active || preference.matches || pausedByUser) return;
         studio.current = createStudio(container, () => { if (active) setLive(true); }, () => {
           pausedByUser = true;
